@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Quiz Application</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.quiz-container{
+    background:white;
+    width:500px;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+h2{
+    margin-bottom:15px;
+}
+
+.timer{
+    color:red;
+    font-size:18px;
+    margin-bottom:15px;
+}
+
+.option{
+    background:#eee;
+    padding:12px;
+    margin:10px 0;
+    border-radius:5px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.option:hover{
+    background:#dcdcdc;
+}
+
+.selected{
+    background:#87ceeb;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    background:#007bff;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+    margin-top:15px;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+#result{
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz">
+        <div class="timer">
+            Time Left: <span id="time">15</span>s
+        </div>
+
+        <h2 id="question"></h2>
+
+        <div id="options"></div>
+
+        <button onclick="nextQuestion()">Next</button>
+    </div>
+
+    <div id="result" style="display:none;"></div>
+</div>
+
+<script>
+
+const questions = [
+{
+    question:"What does HTML stand for?",
+    options:[
+        "Hyper Text Markup Language",
+        "High Text Machine Language",
+        "Hyper Transfer Markup Language",
+        "Home Tool Markup Language"
+    ],
+    answer:"Hyper Text Markup Language"
+},
+{
+    question:"Which language is used for styling web pages?",
+    options:["HTML","CSS","Python","Java"],
+    answer:"CSS"
+},
+{
+    question:"Which language is used for web interactivity?",
+    options:["Java","Python","JavaScript","C++"],
+    answer:"JavaScript"
+},
+{
+    question:"Which company developed JavaScript?",
+    options:["Google","Microsoft","Netscape","Apple"],
+    answer:"Netscape"
+},
+{
+    question:"What does CSS stand for?",
+    options:[
+        "Computer Style Sheets",
+        "Creative Style Sheets",
+        "Cascading Style Sheets",
+        "Colorful Style Sheets"
+    ],
+    answer:"Cascading Style Sheets"
+}
+];
+
+let currentQuestion = 0;
+let score = 0;
+let selectedAnswer = null;
+let timeLeft = 15;
+let timer;
+
+function loadQuestion(){
+
+    clearInterval(timer);
+
+    timeLeft = 15;
+    document.getElementById("time").textContent = timeLeft;
+
+    timer = setInterval(()=>{
+        timeLeft--;
+        document.getElementById("time").textContent = timeLeft;
+
+        if(timeLeft <= 0){
+            nextQuestion();
+        }
+    },1000);
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("question").textContent =
+    `${currentQuestion+1}. ${q.question}`;
+
+    const optionsDiv = document.getElementById("options");
+
+    optionsDiv.innerHTML = "";
+
+    q.options.map(option=>{
+
+        const div = document.createElement("div");
+
+        div.classList.add("option");
+
+        div.textContent = option;
+
+        div.onclick = ()=>{
+
+            document.querySelectorAll(".option")
+            .forEach(opt=>opt.classList.remove("selected"));
+
+            div.classList.add("selected");
+
+            selectedAnswer = option;
+        };
+
+        optionsDiv.appendChild(div);
+    });
+}
+
+function nextQuestion(){
+
+    clearInterval(timer);
+
+    if(selectedAnswer === questions[currentQuestion].answer){
+        score++;
+    }
+
+    selectedAnswer = null;
+
+    currentQuestion++;
+
+    if(currentQuestion < questions.length){
+        loadQuestion();
+    }
+    else{
+        showResult();
+    }
+}
+
+function showResult(){
+
+    document.getElementById("quiz").style.display = "none";
+
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("result").innerHTML =
+    `
+    Quiz Completed! <br><br>
+    Your Score: ${score} / ${questions.length}
+    `;
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
